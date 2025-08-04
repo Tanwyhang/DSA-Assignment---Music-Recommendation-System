@@ -1,0 +1,64 @@
+graph TD
+    %% ========== LEVEL 1: USER LAYER ==========
+    classDef user fill:#f9f,stroke:#333;
+    U1(User 1):::user
+    U2(User 2):::user
+    U3(User 3):::user
+    
+    U1 -. Social Connection .-> U2
+    U2 -. Social Connection .-> U3
+
+    %% ========== LEVEL 2: INTERACTION LAYER ==========
+    classDef interaction fill:#bbf,stroke:#333;
+    S1(Song A):::interaction
+    S2(Song B):::interaction
+    S3(Song C):::interaction
+    S4(Song D):::interaction
+
+    U1 -->|Plays 12 times| S1
+    U1 -->|Plays 3 times| S2
+    U2 -->|Plays 8 times| S3
+    U3 -->|Plays 5 times| S4
+
+    %% ========== LEVEL 3: CONTENT LAYER ==========
+    classDef content fill:#f96,stroke:#333;
+    A1(Artist X):::content
+    A2(Artist Y):::content
+    A3(Artist Z):::content
+    G1(Pop):::content
+    G2(Rock):::content
+    G3(Jazz):::content
+
+    S1 -->|Performed by| A1
+    S1 -->|Categorized as| G1
+    S2 -->|Performed by| A2
+    S2 -->|Categorized as| G2
+    S3 -->|Performed by| A1
+    S3 -->|Categorized as| G1
+    S4 -->|Performed by| A3
+    S4 -->|Categorized as| G3
+
+    %% ========== LEVEL 4: KNOWLEDGE LAYER ==========
+    classDef knowledge fill:#6f9,stroke:#333;
+    A1 <-. Collaborated with .-> A2
+    A2 <-. Similar to .-> A3
+    G1 <-. Contains .-> G4(Dance Pop)
+    G2 <-. Influenced .-> G5(Prog Rock)
+
+    %% ========== LEVEL 5: RECOMMENDATIONS ==========
+    classDef recommendation fill:#9f9,stroke:#333;
+    S5(Song E):::recommendation
+    S6(Song F):::recommendation
+
+    %% Recommendation Paths
+    A1 -->|New Release| S5
+    G1 -->|Trending| S5
+    A3 -->|Latest Single| S6
+    G3 -->|Featured| S6
+
+    %% Path Highlights
+    style U1 stroke-width:2px,stroke:#f9f
+    style S5 stroke-width:2px,stroke:#0f0
+    style S6 stroke-width:2px,stroke:#0f0
+
+
