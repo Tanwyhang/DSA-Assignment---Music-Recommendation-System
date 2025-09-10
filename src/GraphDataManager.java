@@ -168,7 +168,25 @@ public class GraphDataManager {
             String nodeType = parts[1].trim();
             Map<String, String> metadata = new HashMap<>();
             
-            if (parts.length > 2 && !parts[2].trim().isEmpty()) {
+            // Handle legacy format: ID|TYPE|NAME|TITLE or ID|TYPE|NAME|
+            if (parts.length >= 3) {
+                String thirdField = parts[2].trim();
+                if (!thirdField.isEmpty()) {
+                    if ("SONG".equals(nodeType)) {
+                        metadata.put("title", thirdField);
+                    } else {
+                        metadata.put("name", thirdField);
+                    }
+                }
+                
+                // Handle fourth field for songs (TITLE)
+                if (parts.length >= 4 && !parts[3].trim().isEmpty()) {
+                    metadata.put("title", parts[3].trim());
+                }
+            }
+            
+            // Handle new format with key:value pairs in third field
+            if (parts.length > 2 && parts[2].contains(":")) {
                 String[] metadataPairs = parts[2].split(",");
                 for (String pair : metadataPairs) {
                     String[] keyValue = pair.split(":");
@@ -214,16 +232,17 @@ public class GraphDataManager {
      */
     private static String formatNodeLine(Node node) {
         StringBuilder sb = new StringBuilder();
-        sb.append(node.getNodeId()).append("|").append(node.getNodeType());
+        sb.append(node.getNodeId()).append("|").append(node.getNodeType()).append("|");
         
-        if (!node.getMetadata().isEmpty()) {
-            sb.append("|");
-            boolean first = true;
-            for (Map.Entry<String, String> entry : node.getMetadata().entrySet()) {
-                if (!first) sb.append(",");
-                sb.append(entry.getKey()).append(":").append(entry.getValue());
-                first = false;
-            }
+        Map<String, String> metadata = node.getMetadata();
+        if ("SONG".equals(node.getNodeType())) {
+            // For songs: ID|SONG||TITLE
+            String title = metadata.getOrDefault("title", "");
+            sb.append("|").append(title);
+        } else {
+            // For other types: ID|TYPE|NAME|
+            String name = metadata.getOrDefault("name", "");
+            sb.append(name).append("|");
         }
         
         return sb.toString();

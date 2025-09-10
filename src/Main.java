@@ -411,24 +411,41 @@ public class Main {
      * Add a new node
      */
     private void addNode() {
-        System.out.print("Enter node ID: ");
-        String nodeId = scanner.nextLine().trim();
+        // Display node type choices
+        StringBuilder typeMenu = new StringBuilder();
+        typeMenu.append(BOLD).append("Select Node Type:").append(RESET).append("\n\n")
+                .append(BOLD).append("1.").append(RESET).append(" ").append(GREEN).append("USER").append(RESET).append(" - Music listener\n")
+                .append(BOLD).append("2.").append(RESET).append(" ").append(BLUE).append("SONG").append(RESET).append(" - Music track\n")
+                .append(BOLD).append("3.").append(RESET).append(" ").append(YELLOW).append("ARTIST").append(RESET).append(" - Musician/Band\n")
+                .append(BOLD).append("4.").append(RESET).append(" ").append(CYAN).append("GENRE").append(RESET).append(" - Music category\n\n")
+                .append(BOLD).append("Enter your choice (1-4): ").append(RESET);
         
-        if (graph.getNodes().containsKey(nodeId)) {
-            System.out.println("Error: Node with ID '" + nodeId + "' already exists!");
-            return;
-        }
+        System.out.println(StringUtils.beautify(typeMenu.toString()));
+        System.out.print(BOLD + "> " + RESET);
+        String choice = scanner.nextLine().trim();
         
-        System.out.print("Enter node type (USER/SONG/ARTIST/GENRE): ");
-        String nodeType = scanner.nextLine().trim().toUpperCase();
-        
-        if (!Arrays.asList("USER", "SONG", "ARTIST", "GENRE").contains(nodeType)) {
-            System.out.println("Error: Invalid node type! Must be USER, SONG, ARTIST, or GENRE.");
-            return;
+        String nodeType;
+        switch (choice) {
+            case "1" -> nodeType = "USER";
+            case "2" -> nodeType = "SONG";
+            case "3" -> nodeType = "ARTIST";
+            case "4" -> nodeType = "GENRE";
+            default -> {
+                System.out.println(StringUtils.beautify("Error: Invalid choice! Please enter a number between 1-4.", StringUtils.BorderColor.RED));
+                return;
+            }
         }
         
         System.out.print("Enter name/title: ");
         String name = scanner.nextLine().trim();
+        
+        if (name.trim().isEmpty()) {
+            System.out.println(StringUtils.beautify("Error: Name/title cannot be empty!", StringUtils.BorderColor.RED));
+            return;
+        }
+        
+        // Generate unique node ID
+        String nodeId = generateNodeId(nodeType);
         
         // Create node
         Map<String, String> metadata = new HashMap<>();
@@ -441,9 +458,36 @@ public class Main {
         Node newNode = new Node(nodeId, nodeType, metadata);
         graph.addNode(newNode);
         
-        String successMessage = GREEN + "Success!" + RESET + "\nNode '" + nodeId + "' added successfully!";
+        String successMessage = GREEN + "Success!" + RESET + "\nNode '" + nodeId + "' (" + name + ") added successfully!";
         System.out.println(StringUtils.beautify(successMessage, StringUtils.BorderColor.BLUE));
         saveGraph();
+    }
+    
+    /**
+     * Generate a unique node ID based on node type
+     * @param nodeType The type of node (USER, SONG, ARTIST, GENRE)
+     * @return A unique node ID
+     */
+    private String generateNodeId(String nodeType) {
+        String prefix;
+        switch (nodeType) {
+            case "USER" -> prefix = "U";
+            case "SONG" -> prefix = "S";
+            case "ARTIST" -> prefix = "A";
+            case "GENRE" -> prefix = "G";
+            default -> prefix = "N";
+        }
+        
+        int counter = 1;
+        String nodeId;
+        
+        // Find the next available ID
+        do {
+            nodeId = prefix + counter;
+            counter++;
+        } while (graph.getNodes().containsKey(nodeId));
+        
+        return nodeId;
     }
     
     /**
@@ -537,12 +581,33 @@ public class Main {
         System.out.print("Enter edge weight: ");
         double weight = Double.parseDouble(scanner.nextLine().trim());
         
-        System.out.print("Enter edge type (LISTENS_TO/CREATED_BY/BELONGS_TO/SIMILAR_TO): ");
-        String edgeType = scanner.nextLine().trim().toUpperCase();
+        // Display edge type choices
+        StringBuilder typeMenu = new StringBuilder();
+        typeMenu.append(BOLD).append("Select Edge Type:").append(RESET).append("\n\n")
+                .append(BOLD).append("1.").append(RESET).append(" ").append(GREEN).append("LISTENS_TO").append(RESET).append(" - User listens to song\n")
+                .append(BOLD).append("2.").append(RESET).append(" ").append(BLUE).append("CREATED_BY").append(RESET).append(" - Song created by artist\n")
+                .append(BOLD).append("3.").append(RESET).append(" ").append(YELLOW).append("BELONGS_TO").append(RESET).append(" - Artist/genre belongs to genre/artist\n")
+                .append(BOLD).append("4.").append(RESET).append(" ").append(CYAN).append("SIMILAR_TO").append(RESET).append(" - Song similarity\n")
+                .append(BOLD).append("5.").append(RESET).append(" ").append(RED).append("FRIEND").append(RESET).append(" - User friendship\n")
+                .append(BOLD).append("6.").append(RESET).append(" ").append(YELLOW).append("INFLUENCED_BY").append(RESET).append(" - Artist influence\n\n")
+                .append(BOLD).append("Enter your choice (1-6): ").append(RESET);
         
-        if (!Arrays.asList("LISTENS_TO", "CREATED_BY", "BELONGS_TO", "SIMILAR_TO").contains(edgeType)) {
-            System.out.println("Error: Invalid edge type!");
-            return;
+        System.out.println(StringUtils.beautify(typeMenu.toString()));
+        System.out.print(BOLD + "> " + RESET);
+        String choice = scanner.nextLine().trim();
+        
+        String edgeType;
+        switch (choice) {
+            case "1" -> edgeType = "LISTENS_TO";
+            case "2" -> edgeType = "CREATED_BY";
+            case "3" -> edgeType = "BELONGS_TO";
+            case "4" -> edgeType = "SIMILAR_TO";
+            case "5" -> edgeType = "FRIEND";
+            case "6" -> edgeType = "INFLUENCED_BY";
+            default -> {
+                System.out.println(StringUtils.beautify("Error: Invalid choice! Please enter a number between 1-6.", StringUtils.BorderColor.RED));
+                return;
+            }
         }
         
         Edge newEdge = new Edge(fromId, toId, weight, edgeType);
@@ -622,10 +687,37 @@ public class Main {
         String weightStr = scanner.nextLine().trim();
         double newWeight = weightStr.isEmpty() ? existingNeighbor.getWeight() : Double.parseDouble(weightStr);
         
-        System.out.print(BOLD + "Enter new edge type (press Enter to keep current): " + RESET);
-        String newType = scanner.nextLine().trim().toUpperCase();
-        if (newType.isEmpty()) {
-            newType = existingNeighbor.getEdgeType();
+        // Display edge type choices for update
+        StringBuilder typeMenu = new StringBuilder();
+        typeMenu.append(BOLD).append("Select New Edge Type (or press Enter to keep current):").append(RESET).append("\n\n")
+                .append(BOLD).append("1.").append(RESET).append(" ").append(GREEN).append("LISTENS_TO").append(RESET).append(" - User listens to song\n")
+                .append(BOLD).append("2.").append(RESET).append(" ").append(BLUE).append("CREATED_BY").append(RESET).append(" - Song created by artist\n")
+                .append(BOLD).append("3.").append(RESET).append(" ").append(YELLOW).append("BELONGS_TO").append(RESET).append(" - Artist/genre belongs to genre/artist\n")
+                .append(BOLD).append("4.").append(RESET).append(" ").append(CYAN).append("SIMILAR_TO").append(RESET).append(" - Song similarity\n")
+                .append(BOLD).append("5.").append(RESET).append(" ").append(RED).append("FRIEND").append(RESET).append(" - User friendship\n")
+                .append(BOLD).append("6.").append(RESET).append(" ").append(YELLOW).append("INFLUENCED_BY").append(RESET).append(" - Artist influence\n")
+                .append(BOLD).append("0.").append(RESET).append(" Keep current type\n\n")
+                .append(BOLD).append("Enter your choice (0-6): ").append(RESET);
+        
+        System.out.println(StringUtils.beautify(typeMenu.toString()));
+        System.out.print(BOLD + "> " + RESET);
+        String choice = scanner.nextLine().trim();
+        
+        String newType = existingNeighbor.getEdgeType(); // Default to current
+        if (!choice.isEmpty()) {
+            switch (choice) {
+                case "1" -> newType = "LISTENS_TO";
+                case "2" -> newType = "CREATED_BY";
+                case "3" -> newType = "BELONGS_TO";
+                case "4" -> newType = "SIMILAR_TO";
+                case "5" -> newType = "FRIEND";
+                case "6" -> newType = "INFLUENCED_BY";
+                case "0" -> newType = existingNeighbor.getEdgeType();
+                default -> {
+                    System.out.println(StringUtils.beautify("Error: Invalid choice! Please enter a number between 0-6.", StringUtils.BorderColor.RED));
+                    return;
+                }
+            }
         }
         
         // Remove old edge and add new one
